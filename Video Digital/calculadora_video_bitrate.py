@@ -48,6 +48,96 @@ raw_rate = pixels_frame * fps * bpp
 raw_bytes_second = raw_rate / 8
 st.caption(explanation)
 
+# ---------------------------------------------------------------------
+# Visualización didáctica del submuestreo de crominancia
+# ---------------------------------------------------------------------
+def chroma_sampling_svg(mode):
+    """Dibuja una matriz ilustrativa de 8 x 4 píxeles."""
+    cols, rows = 8, 4
+    cell_w, cell_h = 88, 76
+    left, top = 18, 18
+    width, height = left * 2 + cols * cell_w, top * 2 + rows * cell_h
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="100%" role="img" aria-label="Matriz de 8 por 4 píxeles con muestras Y, Cb y Cr">'
+    ]
+
+    # Cada celda representa un píxel y conserva su muestra de luminancia Y.
+    for row in range(rows):
+        for col in range(cols):
+            x = left + col * cell_w
+            y = top + row * cell_h
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="{cell_w}" height="{cell_h}" '
+                'fill="#f3f4f6" stroke="#64748b" stroke-width="1.5" />'
+            )
+            parts.append(
+                f'<text x="{x + cell_w/2}" y="{y + 27}" text-anchor="middle" '
+                'font-size="17" font-weight="bold" fill="#111827">Y</text>'
+            )
+
+    # La posición de los puntos es esquemática; la ubicación exacta depende
+    # de la convención de siting de crominancia del sistema.
+    if mode == "4:4:4":
+        for row in range(rows):
+            for col in range(cols):
+                cx = left + col * cell_w + cell_w / 2
+                cy = top + row * cell_h + 53
+                for px, color in ((cx - 10, "#2563eb"), (cx + 10, "#dc6b19")):
+                    parts.append(
+                        f'<circle cx="{px}" cy="{cy}" r="8" fill="{color}" '
+                        'stroke="white" stroke-width="1.5"/>'
+                    )
+    elif mode == "4:2:2":
+        for row in range(rows):
+            for pair in range(0, cols, 2):
+                cx = left + (pair + 1) * cell_w
+                cy = top + row * cell_h + 53
+                for px, color in ((cx - 10, "#2563eb"), (cx + 10, "#dc6b19")):
+                    parts.append(
+                        f'<circle cx="{px}" cy="{cy}" r="8" fill="{color}" '
+                        'stroke="white" stroke-width="1.5"/>'
+                    )
+    elif mode == "4:2:0":
+        for row in range(0, rows, 2):
+            for pair in range(0, cols, 2):
+                cx = left + (pair + 1) * cell_w
+                cy = top + (row + 1) * cell_h
+                for px, color in ((cx - 10, "#2563eb"), (cx + 10, "#dc6b19")):
+                    parts.append(
+                        f'<circle cx="{px}" cy="{cy}" r="9" fill="{color}" '
+                        'stroke="white" stroke-width="1.5"/>'
+                    )
+
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+st.subheader("Visualización del submuestreo")
+if model == "YCbCr":
+    st.markdown(
+        "Cada rectángulo representa **un píxel**. La letra **Y** aparece en todos "
+        "porque la luminancia mantiene la resolución completa. Los puntos azules "
+        "representan muestras **Cb** y los naranjas muestras **Cr**."
+    )
+    st.markdown(chroma_sampling_svg(subs), unsafe_allow_html=True)
+    chroma_counts = {
+        "4:4:4": "32 muestras Cb y 32 Cr: una pareja cromática por píxel.",
+        "4:2:2": "16 muestras Cb y 16 Cr: una pareja cromática por cada dos píxeles horizontales.",
+        "4:2:0": "8 muestras Cb y 8 Cr: una pareja cromática por cada bloque de 2 × 2 píxeles."
+    }
+    st.info(chroma_counts[subs])
+    st.caption(
+        "Esquema didáctico de 8 × 4 píxeles. La posición exacta de las muestras "
+        "cromáticas puede variar según la convención de muestreo utilizada."
+    )
+else:
+    st.info(
+        "En RGB cada píxel tiene sus propias muestras R, G y B. "
+        "La visualización de submuestreo YCbCr no se aplica a esta selección."
+    )
+
 def dec_bytes(n):
     units = [("B", 1), ("kB", 1e3), ("MB", 1e6), ("GB", 1e9), ("TB", 1e12)]
     unit, scale = units[0]
