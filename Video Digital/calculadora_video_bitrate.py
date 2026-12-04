@@ -74,7 +74,7 @@ b.metric("Bitrate", f"{fmt(raw_rate / 1e6, 3)} Mbit/s")
 c.metric("Equivalente", f"{fmt(raw_rate / 1e9, 4)} Gbit/s")
 d.metric("Caudal", dec_bytes(raw_bytes_second) + "/s")
 with st.expander("Ver fórmula"):
-    st.latex(r"R = H \\times V \\times fps \\times bpp")
+    st.latex(r"R = H \times V \times fps \times bpp")
     st.write(f"{h} × {v} × {fps} × {bpp:g} = {fmt(raw_rate, 0)} bit/s")
 
 st.divider()
@@ -107,7 +107,7 @@ p.metric("Bitrate resultante", f"{fmt(compressed_rate / 1e6, 3)} Mbit/s")
 q.metric("Tamaño resultante", dec_bytes(compressed_size) if duration else "—")
 r.metric("Reducción", f"{fmt((1 - 1 / factor) * 100, 2)} %")
 with st.expander("Ver cálculo"):
-    st.latex(r"R_c = \\frac{R_{original}}{F_c}")
+    st.latex(r"R_c = \frac{R_{original}}{F_c}")
     st.write(f"{fmt(raw_rate, 0)} / {factor:g} = {fmt(compressed_rate, 0)} bit/s")
 
 st.divider()
